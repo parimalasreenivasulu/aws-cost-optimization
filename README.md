@@ -326,7 +326,7 @@ The project demonstrates that effective cloud cost optimization is not only abou
 
 **Parimila Sreenivasulu**
 
-AWS Cloud / Cloud Support Engineering Learner
+AWS Cloud Learner
 
 GitHub:
 https://github.com/parimalasreenivasulu
