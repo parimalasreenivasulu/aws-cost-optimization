@@ -1,332 +1,228 @@
-# AWS Cost Optimization & Resource Cleanup
+# AWS Cost Optimization & Resource Audit
 
-## Project Overview
+##  Project Overview
 
-This project demonstrates a practical approach to identifying and removing unnecessary AWS resources that may contribute to ongoing cloud costs.
+This project demonstrates a practical approach to **AWS cost optimization, resource auditing, utilization analysis, and safe infrastructure cleanup**.
 
-The project uses **AWS CLI and Amazon CloudWatch** to audit AWS infrastructure, analyze resource usage, identify unused resources, and safely clean up unnecessary infrastructure.
+The project uses **AWS CLI and Terraform** to inspect AWS resources, identify potentially unnecessary infrastructure, verify resource usage, and document the cleanup process.
 
-The goal was to apply real-world **AWS cost optimization and cloud resource management practices** while maintaining a safe and systematic cleanup process.
+The main goal is to understand how cloud engineers can reduce unnecessary AWS costs through regular resource visibility and controlled cleanup.
 
 ---
 
 ## Objectives
 
-* Identify AWS resources that may generate unnecessary costs.
-* Audit EC2 and networking resources using AWS CLI.
-* Analyze NAT Gateway utilization using Amazon CloudWatch.
-* Identify unused or inactive infrastructure.
-* Safely remove unnecessary chargeable resources.
-* Verify the AWS environment after cleanup.
-* Document the cost optimization process for future reference.
+* Audit AWS resources using AWS CLI
+* Identify unused or unnecessary resources
+* Check NAT Gateway utilization using CloudWatch metrics
+* Identify stopped EC2 instances
+* Review Elastic IP allocations
+* Check EBS volumes
+* Check Load Balancers
+* Review VPC endpoints
+* Understand VPC and subnet dependencies
+* Use Terraform for infrastructure validation
+* Document the AWS cleanup process
+* Follow safe cloud cost-management practices
 
 ---
 
-## AWS Services & Tools Used
+## Technologies Used
 
-| Service / Tool         | Purpose                                   |
-| ---------------------- | ----------------------------------------- |
-| AWS CLI                | Resource discovery and cleanup            |
-| Amazon EC2             | Instance inventory and cleanup            |
-| Amazon EBS             | Storage verification                      |
-| Amazon VPC             | Network resource auditing                 |
-| NAT Gateway            | Cost and utilization analysis             |
-| Elastic IP             | Public IPv4 resource investigation        |
-| Amazon CloudWatch      | NAT Gateway traffic analysis              |
-| Route Tables           | NAT Gateway dependency analysis           |
-| VPC Endpoints          | Endpoint investigation                    |
-| Elastic Load Balancing | Load balancer verification                |
-| Git & GitHub           | Project documentation and version control |
+| Technology  | Purpose                            |
+| ----------- | ---------------------------------- |
+| AWS CLI     | Resource auditing and cleanup      |
+| Amazon EC2  | Compute resource auditing          |
+| Amazon VPC  | Network infrastructure analysis    |
+| NAT Gateway | Cost and utilization analysis      |
+| Elastic IP  | Public IPv4 resource review        |
+| CloudWatch  | NAT Gateway utilization monitoring |
+| Terraform   | Infrastructure as Code validation  |
+| Git         | Version control                    |
+| GitHub      | Project repository                 |
 
 ---
 
-## Resource Discovery
+## AWS Resources Audited
 
-AWS CLI was used to identify existing infrastructure before performing any cleanup.
+The following resources were reviewed during the project:
 
-Resources investigated included:
-
-* EC2 instances
-* EBS volumes
+* EC2 Instances
 * NAT Gateways
-* Elastic IP addresses
-* Network Interfaces
-* VPCs
-* Subnets
-* Route Tables
+* Elastic IP Addresses
+* EBS Volumes
 * Load Balancers
 * VPC Endpoints
-
-This helped create an inventory of existing AWS infrastructure before making changes.
+* Subnets
+* VPCs
+* Network Interfaces
+* Security-related VPC components
 
 ---
 
-## NAT Gateway Cost Analysis
+## Cost Optimization Activities
 
-During the investigation, **5 NAT Gateways** were identified.
+### EC2
 
-CloudWatch metrics were used to analyze NAT Gateway traffic.
+Stopped EC2 instances were identified and terminated when they were no longer required.
 
-Metrics analyzed:
+### NAT Gateways
+
+Five NAT Gateways were identified.
+
+CloudWatch metrics were checked using:
 
 * `BytesInFromSource`
 * `BytesOutToDestination`
 
-The observed metrics showed **0 bytes of traffic** for the NAT Gateways during the analyzed period.
+The checked seven-day period showed zero traffic for the identified NAT Gateways.
 
-Example analysis:
-
-```text
-NAT Gateway: nat-0e538e86c2c146bc0
-
-BytesInFromSource:      0 bytes
-BytesOutToDestination:  0 bytes
-```
-
-The same analysis was performed for the identified NAT Gateways.
-
-### Finding
-
-The NAT Gateways were not showing useful traffic during the observation period and were associated with older/practice infrastructure.
-
-Because NAT Gateways can generate ongoing AWS charges, they were identified as a significant cost-optimization opportunity.
-
----
-
-## Cost Optimization Actions
-
-The following cleanup actions were performed.
-
-### EC2
-
-Four previously stopped EC2 instances were identified and terminated after confirming they were no longer required.
-
-```text
-bastion
-bastion-host
-AWS-End-to-End-CI-CD-EC2
-demo-vpc
-```
-
-### EBS
-
-EBS volumes were checked after EC2 cleanup.
-
-Result:
-
-```text
-No remaining EBS volumes were returned by the audit command.
-```
-
-### NAT Gateways
-
-Five NAT Gateways were identified and deleted after the utilization analysis.
-
-```text
-5 NAT Gateways
-        ↓
-CloudWatch analysis
-        ↓
-0 observed traffic
-        ↓
-Confirmed unused practice infrastructure
-        ↓
-NAT Gateways deleted
-```
+The unused NAT Gateways were subsequently deleted.
 
 ### Elastic IP Addresses
 
-Elastic IP allocations associated with the NAT Gateway infrastructure were investigated as part of the cleanup process.
+Elastic IP allocations associated with the NAT Gateway resources were reviewed during the cleanup process.
 
-### Networking
+### EBS Volumes
 
-The following networking resources were investigated:
+EBS volumes were checked using AWS CLI.
 
-* VPCs
-* Subnets
-* Route Tables
-* Network Interfaces
-* VPC Endpoints
+No remaining EBS volumes were returned during the final check.
 
-Dependencies were checked before deleting networking resources.
+### Load Balancers
+
+Elastic Load Balancers were checked using AWS CLI.
+
+No remaining Load Balancers were returned during the final check.
+
+### VPC Endpoints
+
+VPC endpoints were reviewed to identify unnecessary network resources.
 
 ---
 
-## Before vs After
+## 🏗️ Terraform
 
-### Before Optimization
+Terraform was used to validate the infrastructure configuration.
+
+Commands used:
+
+```bash
+terraform init
+terraform fmt
+terraform validate
+terraform plan
+```
+
+Terraform validation completed successfully.
+
+The Terraform plan did not propose creating or modifying AWS infrastructure.
+
+The project intentionally avoids running `terraform apply` because the objective is cost analysis and safe infrastructure management rather than creating additional chargeable resources.
+
+---
+
+## Project Structure
 
 ```text
-4 stopped EC2 instances
-5 NAT Gateways
-Multiple associated network resources
-Unused practice infrastructure
+aws-cost-optimization/
+│
+├── README.md
+├── .gitignore
+│
+├── reports/
+│   ├── resource-audit.md
+│   ├── cost-analysis.md
+│   ├── terraform-analysis.md
+│   └── cleanup-report.md
+│
+└── terraform/
+    ├── main.tf
+    ├── variables.tf
+    ├── outputs.tf
+    └── .terraform.lock.hcl
 ```
 
-### After Optimization
-
-```text
-EC2 instances → Terminated
-NAT Gateways → Deleted
-EBS volumes → Verified
-Networking → Audited and cleaned where appropriate
-```
-
-The cleanup reduced unnecessary AWS infrastructure and removed major potential sources of ongoing AWS charges.
+The `.terraform/` directory is generated locally by Terraform and is excluded from Git.
 
 ---
 
-## Key AWS Cost Optimization Lessons
+## Reports
 
-### 1. Stopped EC2 instances are not the same as terminated instances
+Detailed project documentation is available in the `reports/` directory.
 
-Stopping an EC2 instance does not necessarily eliminate all associated costs because attached resources such as EBS storage can remain.
+### Resource Audit
 
-### 2. NAT Gateways require special attention
+Documents the AWS resources identified during the audit.
 
-NAT Gateways can incur hourly charges and data-processing charges.
+### Cost Analysis
 
-Therefore, unused NAT Gateways should be identified and removed when they are no longer required.
+Documents the resources that can contribute to AWS costs and the cost-optimization approach.
 
-### 3. CloudWatch helps validate utilization
+### Terraform Analysis
 
-Instead of deleting resources blindly, CloudWatch metrics can be used to understand whether infrastructure is actually processing traffic.
+Documents the Terraform configuration and validation process.
 
-### 4. AWS CLI is useful for auditing
+### Cleanup Report
 
-AWS CLI makes it possible to quickly inventory resources across an AWS environment.
-
-### 5. VPC resources are not all chargeable
-
-Resources such as VPCs, subnets, route tables, security groups, and network ACLs generally do not have direct hourly charges.
-
-However, resources inside the VPC—such as NAT Gateways, EC2 instances, load balancers, and certain endpoints—can generate costs.
+Documents the AWS resource cleanup activities and verification steps.
 
 ---
 
-## Safe Cleanup Strategy
+## Safe AWS Cost Management
 
-The project followed a dependency-aware cleanup process:
+A key lesson from this project is that **AWS CLI itself does not generate infrastructure charges**.
 
-```text
-1. Inventory resources
-        ↓
-2. Identify potentially unused resources
-        ↓
-3. Analyze utilization
-        ↓
-4. Check dependencies
-        ↓
-5. Remove chargeable resources
-        ↓
-6. Verify deletion
-        ↓
-7. Re-check the environment
-```
+Charges come from AWS resources and their usage.
 
-This approach reduces the risk of accidentally deleting resources that are still required.
+Examples of resources that can generate charges include:
+
+* Running EC2 instances
+* NAT Gateways
+* Elastic IP/public IPv4 resources
+* Load Balancers
+* RDS databases
+* Certain VPC endpoints
+* Other AWS services depending on usage
+
+Therefore, regular resource auditing is important for preventing unexpected AWS costs.
 
 ---
 
-## Commands Practiced
+## Key Learnings
 
-Examples of AWS CLI commands used during the project:
+Through this project, I learned how to:
 
-```bash
-aws ec2 describe-instances
-```
-
-```bash
-aws ec2 describe-volumes
-```
-
-```bash
-aws ec2 describe-nat-gateways
-```
-
-```bash
-aws ec2 describe-addresses
-```
-
-```bash
-aws ec2 describe-network-interfaces
-```
-
-```bash
-aws ec2 describe-route-tables
-```
-
-```bash
-aws ec2 describe-subnets
-```
-
-```bash
-aws ec2 describe-vpcs
-```
-
-```bash
-aws elbv2 describe-load-balancers
-```
-
-```bash
-aws ec2 describe-vpc-endpoints
-```
-
-CloudWatch was also used to retrieve NAT Gateway utilization metrics.
+* Audit AWS resources using AWS CLI
+* Analyze NAT Gateway utilization
+* Identify unused EC2 instances
+* Understand AWS networking resources
+* Safely remove unnecessary resources
+* Understand VPC dependencies
+* Use Terraform for infrastructure validation
+* Use `terraform plan` before making infrastructure changes
+* Manage Terraform files with Git
+* Prevent `.terraform/` provider files from being committed
+* Document cloud cost-optimization activities
 
 ---
 
-## Skills Demonstrated
+## Author
 
-This project demonstrates practical experience with:
+**Parimila Sreenivasulu**
 
-* AWS CLI
-* EC2 resource management
-* VPC networking
-* NAT Gateway analysis
-* Elastic IP management
-* CloudWatch monitoring
-* AWS resource inventory
-* Cost optimization
-* Dependency-aware resource cleanup
-* Git and GitHub
+AWS Cloud / Cloud Support Engineering Learner
 
----
-
-##  Future Improvements
-
-Future versions of this project could include:
-
-* AWS Cost Explorer integration
-* AWS Budgets and cost alerts
-* Automated unused-resource detection
-* Lambda-based cleanup automation
-* Terraform-based infrastructure management
-* Scheduled cost reports
-* Automated resource tagging
-* Cost dashboards
-
-These features are **future improvements and are not part of the current implementation**.
+GitHub: `parimalasreenivasulu`
 
 ---
 
 ## Conclusion
 
-This project provided hands-on experience in **AWS infrastructure auditing and cost optimization**.
+This project demonstrates a practical **AWS cost optimization and resource auditing workflow**.
 
-By using AWS CLI and CloudWatch, unused infrastructure was identified, analyzed, and safely removed.
+The project focuses on:
 
-The most significant finding was the identification of **five NAT Gateways with zero observed traffic during the analyzed period**, followed by their cleanup.
+**Visibility → Utilization Analysis → Dependency Checking → Safe Cleanup → Verification → Documentation**
 
-The project demonstrates that effective cloud cost optimization is not only about reducing resources—it also requires **resource visibility, utilization analysis, dependency checking, and safe cleanup procedures**.
-
----
-
-##  Author
-
-**Parimila Sreenivasulu**
-
-AWS Cloud Learner
-
-GitHub:
-https://github.com/parimalasreenivasulu
+Effective cloud cost optimization is not only about deleting resources. It requires understanding resource usage, identifying dependencies, evaluating potential costs, and performing cleanup carefully.
